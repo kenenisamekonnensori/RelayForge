@@ -1,4 +1,4 @@
-import { pgTable, text, serial, uuid, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, uuid, integer, timestamp, boolean, pgEnum, unique } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -23,3 +23,65 @@ export const verficationToken = pgTable("verfication_token", {
     expires_at: timestamp("expires_at").notNull(),
     created_at: timestamp("created_at").defaultNow().notNull()
 })
+
+export const statusEnum = pgEnum("status_enum", [
+    "Active",
+    "Disabled"
+])
+
+
+export const accounts = pgTable("accounts", {
+    id: uuid("id").defaultRandom().primaryKey(),
+    user_id: uuid("id")
+        .references(() => users.id, { onDelete: "cascade" })
+        .notNull(),
+    email: text("email"),
+    name: text("name").notNull(),
+    account_status: statusEnum("account_status")
+        .default("Active")
+        .notNull(),
+    create_at: timestamp("created_at").defaultNow().notNull(),
+    updated_at: timestamp("updated_at")
+        .defaultNow()
+        .$onUpdate(() => new Date())
+        .notNull()
+});
+
+export const apiKeyStatus = pgEnum("api_key_status", [
+    "Production",
+    "Staging",
+    "Disabled",
+]);
+
+export const apiKey = pgTable("api_key", {
+    id: uuid("id").primaryKey().defaultRandom().notNull(),
+    account_id: uuid("account_id")
+        .references(() => accounts.id, { onDelete: "cascade" })
+        .notNull(),
+    status: apiKeyStatus("api_key_status")
+        .default("Staging")
+        .notNull(),
+    key_prefix: text("key_prefix")
+        .unique()
+        .notNull(),
+    key_hash: text("key_hash").notNull(),
+    created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    lastUsed_at: timestamp("last_used_at", { withTimezone: true }),
+    revoked_at: timestamp("revoked_at", { withTimezone: true })
+});
+
+export const eventType = pgTable(
+    "event_table",
+    {
+        id: uuid("id").defaultRandom().primaryKey().notNull(),
+        account_id: uuid("account_id")
+            .references(() => accounts.id, { onDelete: "cascade" })
+            .notNull(),
+        name: text("name").notNull(), //such as payment.scucced or account.created
+        description: text("description"),
+        created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
+    },
+    (t) => [
+        unique("event_types_account_id_name_unque").on(t.account_id, t.name)
+    ]
+)
