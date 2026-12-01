@@ -15,8 +15,8 @@ export const users = pgTable("users", {
 })
 
 export const verficationToken = pgTable("verfication_token", {
-    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    userId: uuid("id")
+    id: uuid("id").defaultRandom().primaryKey(),
+    user_id: uuid("user_id")
         .references(() => users.id, { onDelete: "cascade" })
         .notNull(),
     token: text("token").unique().notNull(),
@@ -32,7 +32,7 @@ export const statusEnum = pgEnum("status_enum", [
 
 export const accounts = pgTable("accounts", {
     id: uuid("id").defaultRandom().primaryKey(),
-    user_id: uuid("id")
+    user_id: uuid("user_id")
         .references(() => users.id, { onDelete: "cascade" })
         .notNull(),
     email: text("email"),
@@ -84,4 +84,4 @@ export const eventType = pgTable(
     (t) => [
         unique("event_types_account_id_name_unque").on(t.account_id, t.name)
     ]
-)
+);
