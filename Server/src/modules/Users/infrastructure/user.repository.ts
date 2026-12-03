@@ -1,4 +1,4 @@
-import type { CreateUserData, User } from "../application/user.types.js";
+import type { CreateUserData, UserDTO } from "../application/user.types.js";
 import { Database } from "../../../infrastructure/db/client.js";
 import { users } from "../../../infrastructure/db/schema.js";
 import { eq } from "drizzle-orm";
@@ -10,7 +10,7 @@ export class UserRepository implements IUserRepository {
 
     constructor(private db = Database) { }
 
-    async insert(data: CreateUserData): Promise<User> {
+    async insert(data: CreateUserData): Promise<UserDTO> {
         const [row] = await this.db
             .insert(users)
             .values(data)
@@ -21,7 +21,7 @@ export class UserRepository implements IUserRepository {
         return this.toDomain(row);
     }
 
-    async findByEmail(email: string): Promise<User | null> {
+    async findByEmail(email: string): Promise<UserDTO | null> {
         const [row] = await this.db
             .select()
             .from(users)
@@ -31,7 +31,7 @@ export class UserRepository implements IUserRepository {
         return row ? this.toDomain(row) : null;
     }
 
-    private toDomain(row: userRow): User {
+    private toDomain(row: userRow): UserDTO {
         return {
             id: row.id,
             email: row.email,

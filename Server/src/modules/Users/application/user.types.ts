@@ -9,9 +9,15 @@ export const createUserSchema = z.object({
 export type CreateUserInput = z.input<typeof createUserSchema>;
 export type CreateUserData = z.input<typeof createUserSchema>;
 
-export type User = {
+export type UserDTO = {
     id: string;
     name: string;
     email: string;
     createdAt: Date;
+}
+
+export interface UsersApi {
+    createUser(input: CreateUserInput): Promise<UserDTO>;
+    findByEmail(email: string): Promise<UserDTO | null>;
+    findById(id: string): Promise<UserDTO | null>;
 }

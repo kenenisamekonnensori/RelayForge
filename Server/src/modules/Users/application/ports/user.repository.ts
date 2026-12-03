@@ -1,6 +1,6 @@
-import type { CreateUserData, User } from "../user.types.js";
+import type { CreateUserData, UserDTO } from "../user.types.js";
 
 export interface IUserRepository {
-    insert(data: CreateUserData): Promise<User>;
-    findByEmail(email: string): Promise<User | null>;
+    insert(data: CreateUserData): Promise<UserDTO>;
+    findByEmail(email: string): Promise<UserDTO | null>;
 }

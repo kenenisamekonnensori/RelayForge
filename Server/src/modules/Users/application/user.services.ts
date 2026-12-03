@@ -1,6 +1,6 @@
 import { EmailAlreadyInUseError } from "../domain/user.error.js";
 import type { IUserRepository } from "./ports/user.repository.js";
-import { createUserSchema, type CreateUserInput, type User, type UsersApi } from "./user.types.js";
+import { createUserSchema, type CreateUserInput, type UserDTO, type UsersApi } from "./user.types.js";
 
 export class UserService implements UsersApi {
 
@@ -8,7 +8,7 @@ export class UserService implements UsersApi {
         private readonly repo: IUserRepository
     ) { }
 
-    async createUser(input: CreateUserInput): Promise<User> {
+    async createUser(input: CreateUserInput): Promise<UserDTO> {
 
         const data = createUserSchema.parse(input);
 
@@ -19,9 +19,13 @@ export class UserService implements UsersApi {
 
     }
 
-    async findByEmail(email: string): Promise<User | null> {
+    async findByEmail(email: string): Promise<UserDTO | null> {
 
         const user = await this.repo.findByEmail(email);
         return user
+    }
+
+    async findById(id: string): Promise<UserDTO | null> {
+        return null;
     }
 }
