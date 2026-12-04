@@ -5,6 +5,6 @@ export interface PasswordHassher {
 }
 
 export interface TokenService {
-    issue(userId: string): string;
-    verify(token: string): { userId: string } | null;
+    issue(userId: string): Promise<string>;
+    verify(token: string): Promise<{ userId: string } | null>;
 }

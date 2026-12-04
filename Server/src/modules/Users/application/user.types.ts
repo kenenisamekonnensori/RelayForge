@@ -1,13 +1,21 @@
 import { z } from "zod";
 
-export const createUserSchema = z.object({
-    email: z.string().email().transform((e) => e.toLowerCase()),
-    name: z.string().min(1),
-    passwordHash: z.string()
-});
+// export const createUserSchema = z.object({
+//     email: z.string().email().transform((e) => e.toLowerCase()),
+//     name: z.string().min(1),
+//     passwordHash: z.string()
+// });
 
-export type CreateUserInput = z.input<typeof createUserSchema>;
-export type CreateUserData = z.input<typeof createUserSchema>;
+export type CreateUserInput = {
+    email: string;
+    name: string;
+    passwordHash: string;
+
+}
+
+export type CreateUserData = CreateUserInput;
+// export type CreateUserInput = z.input<typeof createUserSchema>;
+// export type CreateUserData = z.output<typeof createUserSchema>;
 
 export type UserDTO = {
     id: string;
