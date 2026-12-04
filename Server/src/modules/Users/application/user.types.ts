@@ -3,7 +3,7 @@ import { z } from "zod";
 export const createUserSchema = z.object({
     email: z.string().email().transform((e) => e.toLowerCase()),
     name: z.string().min(1),
-    password: z.string()
+    passwordHash: z.string()
 });
 
 export type CreateUserInput = z.input<typeof createUserSchema>;
