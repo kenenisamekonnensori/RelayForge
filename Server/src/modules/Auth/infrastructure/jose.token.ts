@@ -7,11 +7,11 @@ export class JoseTokenService implements TokenService {
 
     constructor(
         private readonly secret: string,
-        private readonly expiresIn: "1hr",
+        private readonly expiresIn: string,
     ) {
         this.secretKey = new TextEncoder().encode(secret);
     }
-    async issue(userId: string): Promise<string> {
+    async issueAccessToken(userId: string): Promise<string> {
 
         return await new SignJWT({ sub: userId })
             .setProtectedHeader({ alg: "HS256" })
@@ -20,13 +20,13 @@ export class JoseTokenService implements TokenService {
             .sign(this.secretKey);
     };
 
-    async verify(token: string): Promise<{ userId: string } | null> {
+    async verifyAccessToken(token: string): Promise<{ userId: string } | null> {
         try {
             const { payload } = await jwtVerify(token, this.secretKey, {
                 algorithms: ["HS256"]
             })
 
-            if (!payload.sub || payload.sub !== 'string') {
+            if (!payload.sub || typeof payload.sub !== 'string') {
                 return null;
             }
 

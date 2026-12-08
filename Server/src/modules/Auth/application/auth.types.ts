@@ -7,8 +7,13 @@ export const registerUserSchema = z.object({
     password: z.string().min(6),
 });
 
-export type RegisterInput = z.infer<typeof registerUserSchema>;
+export type RegisterInput = z.input<typeof registerUserSchema>;
+
+export type UserAuthDTO = {
+    user: UserDTO,
+    accessToken: string,
+}
 
 export interface AuthApi {
-    registerUser(input: RegisterInput): Promise<UserDTO>;
+    registerUser(input: RegisterInput): Promise<UserAuthDTO>;
 }

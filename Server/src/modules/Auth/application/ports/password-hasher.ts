@@ -1,10 +1,10 @@
 
-export interface PasswordHassher {
+export interface PasswordHasher {
     hash(plain: string): Promise<string>;
     verify(plain: string, hashed: string): Promise<boolean>;
 }
 
 export interface TokenService {
-    issue(userId: string): Promise<string>;
-    verify(token: string): Promise<{ userId: string } | null>;
+    issueAccessToken(userId: string): Promise<string>;
+    verifyAccessToken(token: string): Promise<{ userId: string } | null>;
 }

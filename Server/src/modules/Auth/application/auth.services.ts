@@ -1,9 +1,37 @@
-import type { CreateUserInput, UserDTO } from "../../Users/index.js";
-import type { AuthApi, RegisterInput } from "./auth.types.js";
+import type { CreateUserInput, UserDTO, UsersApi } from "../../Users/index.js";
+import { UserAllReadyExist } from "../domain/auth.error.js";
+import type { AuthApi, RegisterInput, UserAuthDTO } from "./auth.types.js";
+import type { PasswordHasher, TokenService } from "./ports/password-hasher.js";
 
 
 export class AuthService implements AuthApi {
-    async registerUser(input: RegisterInput): Promise<UserDTO> {
-        return null as any
+
+    constructor(
+        private readonly user: UsersApi,
+        private readonly hasher: PasswordHasher,
+        private readonly token: TokenService
+    ) { }
+    async registerUser(input: RegisterInput): Promise<UserAuthDTO> {
+
+        const { password, ...userData } = input
+
+        const userExist = await this.user.findByEmail(input.email);
+
+        if (userExist) {
+            throw new UserAllReadyExist();
+        };
+
+        const passwordHash = await this.hasher.hash(password);
+
+        const user = await this.user.createUser({
+            ...userData,
+            passwordHash
+        })
+
+        return {
+            user,
+            accessToken: await this.token.issueAccessToken(user.id)
+
+        }
     }
 }
