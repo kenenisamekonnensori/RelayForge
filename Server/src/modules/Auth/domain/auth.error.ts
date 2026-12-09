@@ -10,3 +10,4 @@ export class UserAllReadyExist extends Error {
         super("User already Exists")
     }
 };
+

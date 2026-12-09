@@ -1,6 +1,6 @@
 import { EmailAlreadyInUseError } from "../domain/user.error.js";
 import type { IUserRepository } from "./ports/user.repository.js";
-import { type CreateUserInput, type UserDTO, type UsersApi } from "./user.types.js";
+import { type CreateUserInput, type UserDTO, type UserDTOWithPassword, type UsersApi } from "./user.types.js";
 
 export class UserService implements UsersApi {
 
@@ -32,5 +32,11 @@ export class UserService implements UsersApi {
 
     async findById(id: string): Promise<UserDTO | null> {
         return null;
+    }
+
+    async findByEmailWithCredential(email: string): Promise<UserDTOWithPassword | null> {
+        const user = await this.repo.findByEmailWithCredential(email);
+
+        return user
     }
 }

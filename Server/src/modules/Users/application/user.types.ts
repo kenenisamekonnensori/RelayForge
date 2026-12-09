@@ -24,8 +24,17 @@ export type UserDTO = {
     createdAt: Date;
 }
 
+export type UserDTOWithPassword = {
+    id: string,
+    name: string,
+    email: string,
+    password: string,
+    createdAt: Date,
+}
+
 export interface UsersApi {
     createUser(input: CreateUserInput): Promise<UserDTO>;
     findByEmail(email: string): Promise<UserDTO | null>;
     findById(id: string): Promise<UserDTO | null>;
+    findByEmailWithCredential(email: string): Promise<UserDTOWithPassword | null>;
 }
