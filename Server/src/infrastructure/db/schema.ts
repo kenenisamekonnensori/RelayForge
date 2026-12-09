@@ -1,4 +1,6 @@
 import { pgTable, text, serial, uuid, integer, timestamp, boolean, pgEnum, unique } from "drizzle-orm/pg-core";
+import { timeStamp } from "node:console";
+import type { TypeOf } from "zod/v3";
 
 export const users = pgTable("users", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -23,6 +25,19 @@ export const verficationToken = pgTable("verfication_token", {
     expires_at: timestamp("expires_at").notNull(),
     created_at: timestamp("created_at").defaultNow().notNull()
 })
+
+export const refreshToken = pgTable("refresh_token", {
+    id: uuid("id").defaultRandom().primaryKey(),
+    user_id: uuid("user_id").notNull(),
+    family_id: uuid("family_id").notNull(),
+    token_hash: text("token_hash").notNull(),
+    is_revoked: boolean("is_revoked").default(false).notNull(),
+    reveoked_at: timestamp("reveoked_at", { withTimezone: true }),
+    expires_at: timestamp("expires_at", { withTimezone: true }).notNull(),
+    created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
+})
+export type RefreshTokenRow = typeof refreshToken.$inferSelect;
+export type NewRefreshTokenRow = typeof refreshToken.$inferInsert;
 
 export const statusEnum = pgEnum("status_enum", [
     "Active",

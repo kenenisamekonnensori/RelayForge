@@ -12,6 +12,7 @@ export type RegisterInput = z.input<typeof registerUserSchema>;
 export type UserAuthDTO = {
     user: UserDTO,
     accessToken: string,
+    refreshToken: string,
 }
 
 export interface AuthApi {

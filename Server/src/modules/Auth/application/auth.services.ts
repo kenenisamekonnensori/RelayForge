@@ -2,6 +2,7 @@ import type { CreateUserInput, UserDTO, UsersApi } from "../../Users/index.js";
 import { UserAllReadyExist } from "../domain/auth.error.js";
 import type { AuthApi, RegisterInput, UserAuthDTO } from "./auth.types.js";
 import type { PasswordHasher, TokenService } from "./ports/password-hasher.js";
+import type { RefreshAndAccessTokenService } from "./refresh-token.js";
 
 
 export class AuthService implements AuthApi {
@@ -9,7 +10,7 @@ export class AuthService implements AuthApi {
     constructor(
         private readonly user: UsersApi,
         private readonly hasher: PasswordHasher,
-        private readonly token: TokenService
+        private readonly token: RefreshAndAccessTokenService,
     ) { }
     async registerUser(input: RegisterInput): Promise<UserAuthDTO> {
 
@@ -28,10 +29,13 @@ export class AuthService implements AuthApi {
             passwordHash
         })
 
+        const { accessToken, refreshToken } = await this.token.issueToken(user.id);
+
+
         return {
             user,
-            accessToken: await this.token.issueAccessToken(user.id)
-
+            accessToken,
+            refreshToken
         }
     }
 }

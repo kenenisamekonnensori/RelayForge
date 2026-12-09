@@ -7,4 +7,6 @@ export interface PasswordHasher {
 export interface TokenService {
     issueAccessToken(userId: string): Promise<string>;
     verifyAccessToken(token: string): Promise<{ userId: string } | null>;
+    generateOpaqueRefreshToken(): { rawToken: string, tokenHash: string };
+    hashToken(rawToken: string): string;
 }
