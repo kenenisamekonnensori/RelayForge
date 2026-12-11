@@ -1,4 +1,4 @@
-import type { CreateUserData, UserDTO } from "../application/user.types.js";
+import type { CreateUserData, UserDTO, UserDTOWithPassword } from "../application/user.types.js";
 import { Database } from "../../../infrastructure/db/client.js";
 import { users } from "../../../infrastructure/db/schema.js";
 import { eq } from "drizzle-orm";
@@ -31,10 +31,30 @@ export class UserRepository implements IUserRepository {
         return row ? this.toDomain(row) : null;
     }
 
+    async findByEmailWithCredential(email: string): Promise<UserDTOWithPassword | null> {
+        const [row] = await this.db
+            .select()
+            .from(users)
+            .where(eq(users.email, email))
+            .limit(1)
+
+        return row ? this.toDomainWithCredential(row) : null
+    }
+
     private toDomain(row: userRow): UserDTO {
         return {
             id: row.id,
             email: row.email,
+            name: row.name,
+            createdAt: row.created_at,
+        }
+    }
+
+    private toDomainWithCredential(row: userRow): UserDTOWithPassword {
+        return {
+            id: row.id,
+            email: row.email,
+            password: row.passwordHash,
             name: row.name,
             createdAt: row.created_at,
         }

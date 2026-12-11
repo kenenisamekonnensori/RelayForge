@@ -1,6 +1,6 @@
 import { EmailAlreadyInUseError } from "../domain/user.error.js";
 import type { IUserRepository } from "./ports/user.repository.js";
-import { createUserSchema, type CreateUserInput, type UserDTO, type UsersApi } from "./user.types.js";
+import { type CreateUserInput, type UserDTO, type UserDTOWithPassword, type UsersApi } from "./user.types.js";
 
 export class UserService implements UsersApi {
 
@@ -10,12 +10,17 @@ export class UserService implements UsersApi {
 
     async createUser(input: CreateUserInput): Promise<UserDTO> {
 
-        const data = createUserSchema.parse(input);
+        // const data = createUserSchema.parse(input);
 
-        const existing = await this.repo.findByEmail(data.email);
-        if (existing) throw new EmailAlreadyInUseError(data.email);
+        const normalizedEmail = input.email.toLocaleLowerCase();
 
-        return await this.repo.insert(data);
+        const existing = await this.repo.findByEmail(normalizedEmail);
+        if (existing) throw new EmailAlreadyInUseError(normalizedEmail);
+
+        return await this.repo.insert({
+            ...input,
+            email: normalizedEmail,
+        });
 
     }
 
@@ -27,5 +32,11 @@ export class UserService implements UsersApi {
 
     async findById(id: string): Promise<UserDTO | null> {
         return null;
+    }
+
+    async findByEmailWithCredential(email: string): Promise<UserDTOWithPassword | null> {
+        const user = await this.repo.findByEmailWithCredential(email);
+
+        return user
     }
 }
