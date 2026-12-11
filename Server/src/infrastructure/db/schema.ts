@@ -1,4 +1,4 @@
-import { pgTable, text, serial, uuid, integer, timestamp, boolean, pgEnum, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, uuid, integer, timestamp, boolean, pgEnum, unique, index } from "drizzle-orm/pg-core";
 import { timeStamp } from "node:console";
 import type { TypeOf } from "zod/v3";
 
@@ -26,16 +26,25 @@ export const verficationToken = pgTable("verfication_token", {
     created_at: timestamp("created_at").defaultNow().notNull()
 })
 
-export const refreshToken = pgTable("refresh_token", {
-    id: uuid("id").defaultRandom().primaryKey(),
-    user_id: uuid("user_id").notNull(),
-    family_id: uuid("family_id").notNull(),
-    token_hash: text("token_hash").notNull(),
-    is_revoked: boolean("is_revoked").default(false).notNull(),
-    reveoked_at: timestamp("reveoked_at", { withTimezone: true }),
-    expires_at: timestamp("expires_at", { withTimezone: true }).notNull(),
-    created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
-})
+export const refreshToken = pgTable(
+    "refresh_token",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+        user_id: uuid("user_id")
+            .references(() => users.id, { onDelete: "cascade" })
+            .notNull(),
+        family_id: uuid("family_id").notNull(),
+        token_hash: text("token_hash").unique().notNull(),
+        is_revoked: boolean("is_revoked").default(false).notNull(),
+        reveoked_at: timestamp("reveoked_at", { withTimezone: true }),
+        expires_at: timestamp("expires_at", { withTimezone: true }).notNull(),
+        created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull()
+    },
+    (t) => [
+        index("refresh_token_user_id_idx").on(t.user_id),
+        index("refresh_token_family_id_idx").on(t.family_id),
+    ]
+);
 export type RefreshTokenRow = typeof refreshToken.$inferSelect;
 export type NewRefreshTokenRow = typeof refreshToken.$inferInsert;
 
