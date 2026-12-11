@@ -1,6 +1,6 @@
 import type { CreateUserInput, UserDTO, UsersApi } from "../../Users/index.js";
 import { InvalidCredentialError, UserAllReadyExist } from "../domain/auth.error.js";
-import type { AuthApi, LoginInput, RegisterInput, UserAuthDTO } from "./auth.types.js";
+import { loginUserSchema, type AuthApi, type LoginInput, type RegisterInput, type UserAuthDTO } from "./auth.types.js";
 import type { PasswordHasher, TokenService } from "./ports/password-hasher.js";
 import type { RefreshAndAccessTokenService } from "./refresh-token.js";
 
@@ -41,7 +41,9 @@ export class AuthService implements AuthApi {
 
     async loginUser(input: LoginInput): Promise<UserAuthDTO> {
 
-        const existingUser = await this.user.findByEmailWithCredential(input.email);
+        const parsedInput = loginUserSchema.parse(input);
+
+        const existingUser = await this.user.findByEmailWithCredential(parsedInput.email);
 
         if (!existingUser) {
             throw new InvalidCredentialError()
@@ -49,10 +51,10 @@ export class AuthService implements AuthApi {
 
         const { password: _, ...user } = existingUser;
 
-        const isValidPassword = this.hasher.verify(input.password, existingUser.password)
+        const isValidPassword = await this.hasher.verify(parsedInput.password, existingUser.password)
 
         if (!isValidPassword) {
-            throw new InvalidCredentialError;
+            throw new InvalidCredentialError();
         };
 
         const { accessToken, refreshToken } = await this.token.issueToken(existingUser.id);

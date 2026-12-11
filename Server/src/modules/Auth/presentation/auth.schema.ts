@@ -8,3 +8,11 @@ export const RegisterSchema = z.object({
 });
 
 export type RegisterDTO = z.infer<typeof RegisterSchema>;
+
+
+export const LoginSchema = z.object({
+    email: z.string().email().transform((e) => e.toLowerCase()),
+    password: z.string().min(6).max(128),
+});
+
+export type LoginDTO = z.infer<typeof LoginSchema>;

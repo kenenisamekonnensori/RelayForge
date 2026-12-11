@@ -25,4 +25,5 @@ export type UserAuthDTO = {
 
 export interface AuthApi {
     registerUser(input: RegisterInput): Promise<UserAuthDTO>;
+    loginUser(input: LoginInput): Promise<UserAuthDTO>;
 }
