@@ -1,6 +1,6 @@
-import { pgTable, text, serial, uuid, integer, timestamp, boolean, pgEnum, unique, index } from "drizzle-orm/pg-core";
-import { timeStamp } from "node:console";
-import type { TypeOf } from "zod/v3";
+import { sql } from "drizzle-orm";
+import { pgTable, text, uuid, integer, timestamp, boolean, pgEnum, unique, index, varchar, check, uniqueIndex } from "drizzle-orm/pg-core";
+import { email } from "zod";
 
 export const users = pgTable("users", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -81,13 +81,66 @@ export const organization = pgTable("organization", {
 export const organizationMembers = pgTable("organization_memebee", {
     id: uuid("id").defaultRandom().primaryKey(),
     organization_id: uuid("organization_id")
-        .references(() => organization.id)
+        .references(() => organization.id, { onDelete: "restrict" })
         .notNull(),
     user_id: uuid("user_id")
-        .references(() => users.id),
-    role: organizationMemberRole().default("MEMBER").notNull(),
-    joined_at: timestamp("joined_at").defaultNow().notNull(),
-})
+        .references(() => users.id, { onDelete: "restrict" })
+        .notNull(),
+    role: organizationMemberRole("role").default("MEMBER").notNull(),
+    joined_at: timestamp("joined_at", { withTimezone: true })
+        .defaultNow()
+        .notNull(),
+},
+    (table) => [
+        unique("organization_member_org_user_unique")
+            .on(table.organization_id, table.user_id),
+
+        index("organization_member_user_id_idx")
+            .on(table.user_id)
+    ]
+);
+
+export const organizationInvitationStatusEnum = pgEnum(
+    "organization_invitation_status", [
+    "PENDING", "ACCEPTED", "EXPIRED", "REVOKED"
+]
+);
+
+export const organizationMemberInvitation = pgTable(
+    "organization_member_invitation", {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organization_id: uuid("organization_id")
+        .references(() => organization.id, { onDelete: 'restrict' })
+        .notNull(),
+    email: varchar("email", { length: 255 }).notNull(),
+    role: text("role").notNull(),
+    token_hash: text("token_hash").unique().notNull(),
+    status: organizationInvitationStatusEnum("status")
+        .default("PENDING")
+        .notNull(),
+    invited_by: uuid("invited_by")
+        .references(() => users.id, { onDelete: "restrict" })
+        .notNull(),
+    created_at: timestamp("created_at", { withTimezone: true })
+        .defaultNow()
+        .notNull(),
+    expired_at: timestamp("expired_at", { withTimezone: true }).notNull(),
+    accepted_at: timestamp("accepted_at", { withTimezone: true })
+},
+    (table) => {
+        check(
+            "organization_invitation_role_check",
+            sql`${table.role} IN ('ADMIN', 'MEMBER')`
+        ),
+
+            uniqueIndex("organization_invitation_pending_unique")
+                .on(organization.id, table.email)
+                .where(sql`${table.status} = 'PENDING'`),
+
+    }
+)
+
+
 export const apiKeyStatus = pgEnum("api_key_status", [
     "Production",
     "Staging",
